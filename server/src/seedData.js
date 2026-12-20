@@ -32,7 +32,7 @@ async function makeExpense(group, ownerId, { title, amount, category, date, paid
  */
 async function seedDemoData() {
   let user = await User.findOne({ email: DEMO_EMAIL });
-  if (!user) user = await User.create({ name: 'Vivek', email: DEMO_EMAIL, password: DEMO_PASSWORD });
+  if (!user) user = await User.create({ name: 'Shlok', email: DEMO_EMAIL, password: DEMO_PASSWORD });
 
   const oldGroups = await Group.find({ owner: user._id }).select('_id');
   await Expense.deleteMany({ owner: user._id });
@@ -44,7 +44,7 @@ async function seedDemoData() {
     name: 'Flat 4B Roommates', type: 'flat', owner: user._id,
     description: 'Rent, groceries and bills for our 2BHK near college.',
     members: [
-      { name: 'Vivek', email: DEMO_EMAIL, isOwner: true, userId: user._id },
+      { name: 'Shlok', email: DEMO_EMAIL, isOwner: true, userId: user._id },
       { name: 'Rahul Sharma' }, { name: 'Sneha Patil' }, { name: 'Amit Verma' },
     ],
   });
@@ -89,17 +89,17 @@ async function seedDemoData() {
     name: 'Goa Trip', type: 'trip', owner: user._id,
     description: 'Semester-break trip — stay, food and scooters.',
     members: [
-      { name: 'Vivek', email: DEMO_EMAIL, isOwner: true, userId: user._id },
+      { name: 'Shlok', email: DEMO_EMAIL, isOwner: true, userId: user._id },
       { name: 'Rahul Sharma' }, { name: 'Sneha Patil' }, { name: 'Priya Nair' },
     ],
   });
-  const [gVivek, gRahul, gSneha, gPriya] = goa.members;
-  await makeExpense(goa, user._id, { title: 'Beach villa (2 nights)', amount: 16000, category: 'travel', date: monthsAgo(1, 20), paidBy: gVivek._id });
+  const [gShlok, gRahul, gSneha, gPriya] = goa.members;
+  await makeExpense(goa, user._id, { title: 'Beach villa (2 nights)', amount: 16000, category: 'travel', date: monthsAgo(1, 20), paidBy: gShlok._id });
   await makeExpense(goa, user._id, { title: 'Scooter rentals', amount: 2800, category: 'travel', date: monthsAgo(1, 21), paidBy: gRahul._id });
   await makeExpense(goa, user._id, { title: 'Seafood dinner at Baga', amount: 3650, category: 'food', date: monthsAgo(1, 21), paidBy: gPriya._id });
   await makeExpense(goa, user._id, { title: 'Water sports package', amount: 6000, category: 'entertainment', date: monthsAgo(1, 22), paidBy: gSneha._id });
   await Settlement.create({
-    group: goa._id, owner: user._id, fromMember: gRahul._id, toMember: gVivek._id,
+    group: goa._id, owner: user._id, fromMember: gRahul._id, toMember: gShlok._id,
     amountPaise: rupees(2000), date: monthsAgo(1, 25), note: 'UPI',
   });
 

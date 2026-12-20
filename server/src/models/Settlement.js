@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 // A recorded real-world payment from one member to another, e.g.
-// "Rahul paid Vivek ₹500 via UPI". Recording it updates net balances.
+// "Rahul paid Shlok ₹500 via UPI". Recording it updates net balances.
 const settlementSchema = new mongoose.Schema(
   {
     group: { type: mongoose.Schema.Types.ObjectId, ref: 'Group', required: true, index: true },

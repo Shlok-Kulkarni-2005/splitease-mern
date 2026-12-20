@@ -101,8 +101,7 @@ splitease-mern/
 │       └── seedData.js      demo account + sample data
 ├── docs/
 │   ├── screenshots/
-│   ├── CODE0_ACTIVITY_LOG.md
-│   └── EXPLAIN_IT.md        interview study guide
+│   └── CODE0_ACTIVITY_LOG.md
 └── package.json             root scripts (install-all, dev, test, seed…)
 ```
 
@@ -345,5 +344,3 @@ of each Code0 session are in `docs/screenshots/code0-activity-1.png` …
 
 > Note: AI assistance was used during development, but every part of this
 > codebase has been reviewed, tested and can be explained by the author.
-> See [`docs/EXPLAIN_IT.md`](docs/EXPLAIN_IT.md) for the design decisions,
-> algorithm walkthrough and demo script.

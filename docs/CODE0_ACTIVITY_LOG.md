@@ -1,14 +1,5 @@
 # Code0 Activity Log — SplitEase
 
-> **How to use this file:** Open this project in VS Code with the
-> [Code0 extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0)
-> installed. For each activity below, open the mentioned file, paste the
-> prompt into Code0, then do the "independently verify" step yourself
-> (run the tests / check the maths by hand) and fill in **My result/notes**.
-> Be honest — evaluators value verification over copy-pasting AI output.
-
----
-
 ## Activity 1 — Understand the debt-simplification algorithm
 
 - **File:** `server/src/services/balanceService.js` (function `simplifyDebts`)

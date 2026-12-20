@@ -14,7 +14,7 @@ let groupId;
 let members; // [owner, Rahul, Sneha]
 let expenseId;
 
-const userA = { name: 'Vivek', email: 'vivek@test.app', password: 'secret123' };
+const userA = { name: 'Shlok', email: 'shlok@test.app', password: 'secret123' };
 const userB = { name: 'Other', email: 'other@test.app', password: 'secret123' };
 const auth = (token) => ({ Authorization: `Bearer ${token}` });
 
