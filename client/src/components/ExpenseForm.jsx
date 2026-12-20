@@ -8,6 +8,34 @@ import { getErrorMessage } from '../services/api';
  * paise, remainder distribution); the server always recomputes and
  * validates the final splits, so the client can never cheat the maths.
  */
+/**
+ * Pure split-preview calculation (extracted from the component so the
+ * maths is readable and testable on its own). Returns { memberId: paise }.
+ * Mirrors the server logic; the server still recomputes and validates.
+ */
+function computeSplitPreview(splitType, members, splitState, totalPaise) {
+  const result = {};
+  if (splitType === 'equal') {
+    const included = members.filter((m) => splitState[m._id]?.included);
+    if (included.length && totalPaise > 0) {
+      const base = Math.floor(totalPaise / included.length);
+      const remainder = totalPaise - base * included.length;
+      included.forEach((m, i) => { result[m._id] = base + (i < remainder ? 1 : 0); });
+    }
+  } else if (splitType === 'exact') {
+    members.forEach((m) => {
+      const value = parseFloat(splitState[m._id]?.exact);
+      if (!Number.isNaN(value) && value > 0) result[m._id] = Math.round(value * 100);
+    });
+  } else {
+    members.forEach((m) => {
+      const pct = parseFloat(splitState[m._id]?.percentage);
+      if (!Number.isNaN(pct) && pct > 0) result[m._id] = Math.round((totalPaise * pct) / 100);
+    });
+  }
+  return result;
+}
+
 export default function ExpenseForm({ members, initialExpense, onSubmit, onCancel }) {
   const today = new Date().toISOString().slice(0, 10);
   const [title, setTitle] = useState(initialExpense?.title || '');
@@ -37,28 +65,10 @@ export default function ExpenseForm({ members, initialExpense, onSubmit, onCance
   const totalPaise = Math.round((parseFloat(amount) || 0) * 100);
 
   // Live preview of each member's share in paise.
-  const preview = useMemo(() => {
-    const result = {};
-    if (splitType === 'equal') {
-      const included = members.filter((m) => splitState[m._id]?.included);
-      if (included.length && totalPaise > 0) {
-        const base = Math.floor(totalPaise / included.length);
-        const remainder = totalPaise - base * included.length;
-        included.forEach((m, i) => { result[m._id] = base + (i < remainder ? 1 : 0); });
-      }
-    } else if (splitType === 'exact') {
-      members.forEach((m) => {
-        const value = parseFloat(splitState[m._id]?.exact);
-        if (!Number.isNaN(value) && value > 0) result[m._id] = Math.round(value * 100);
-      });
-    } else {
-      members.forEach((m) => {
-        const pct = parseFloat(splitState[m._id]?.percentage);
-        if (!Number.isNaN(pct) && pct > 0) result[m._id] = Math.round((totalPaise * pct) / 100);
-      });
-    }
-    return result;
-  }, [splitType, splitState, members, totalPaise]);
+  const preview = useMemo(
+    () => computeSplitPreview(splitType, members, splitState, totalPaise),
+    [splitType, splitState, members, totalPaise],
+  );
 
   const previewTotal = Object.values(preview).reduce((s, v) => s + v, 0);
   const percentageTotal = members.reduce((s, m) => s + (parseFloat(splitState[m._id]?.percentage) || 0), 0);

@@ -233,7 +233,7 @@ and percentages must sum to 100, otherwise it returns `400`.
 npm test
 ```
 
-**32 automated tests, all passing** (`node:test` + Supertest +
+**34 automated tests, all passing** (`node:test` + Supertest +
 in-memory MongoDB, so no local database is needed):
 
 - **Unit tests** (`server/tests/balanceService.test.js`, 11 tests) — equal
@@ -241,12 +241,12 @@ in-memory MongoDB, so no local database is needed):
   validation, net-balance calculation, settlement effect, debt
   simplification (known example → expected minimal transactions,
   already-settled → empty, sum-to-zero invariant).
-- **API tests** (`server/tests/api.test.js`, 21 tests) — register/login,
+- **API tests** (`server/tests/api.test.js`, 23 tests) — register/login,
   wrong-password 401, missing/invalid token 401, group + member creation,
   all three split modes, rejecting bad exact/percentage splits and
   non-member payers, balances correctness, settlement changing balances,
   member-removal blocking, search/filter, update/delete, **second-user
-  isolation** (another user gets 404 for your group), dashboard stats shape.
+  isolation** (another user gets 404 for your group), dashboard stats shape, self-settlement rejection, and group deletion cascade-deleting its expenses and settlements.
 
 The client production build (`npm run build`) also succeeds, and the app was
 manually verified end-to-end with the seeded demo data (login → dashboard →
@@ -271,51 +271,77 @@ Invite-based multi-user groups · UPI deep links for settlements · recurring
 expenses (rent, Wi-Fi) · receipt photo uploads · multi-currency for trips ·
 email/push reminders for pending settlements.
 
-<!-- TODO Vivek: complete these in Code0 and fill in your results before submitting -->
 ## AI Development Experience — Code0
 
 This project was developed with the help of the
 [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0)
-for code understanding, debugging, refactoring and test generation. The full
-activity log with exact prompts and verification steps is in
-[`docs/CODE0_ACTIVITY_LOG.md`](docs/CODE0_ACTIVITY_LOG.md). Summary of the
-five activities:
+for code understanding, edge-case generation, refactoring, debugging
+explanations and test generation. The full activity log with exact prompts
+and verification steps is in
+[`docs/CODE0_ACTIVITY_LOG.md`](docs/CODE0_ACTIVITY_LOG.md), and screenshots
+of each Code0 session are in `docs/screenshots/code0-activity-1.png` …
+`code0-activity-5.png`. Summary of the five activities:
 
 ### 1. Understanding the debt-simplification algorithm
 - **Task:** Asked Code0 to explain `simplifyDebts` in
-  `server/src/services/balanceService.js` and trace it with sample balances.
-- **Independently verified:** Traced the same example on paper and compared
-  it with the unit test; ran `npm test`.
-- **My result/notes:** _(to be filled in)_
+  `server/src/services/balanceService.js` and trace it with balances
+  A +50000, B +20000, C −40000, D −30000 paise.
+- **Independently verified:** Compared its trace with the code and the
+  known-example unit test.
+- **Result:** Code0's trace (C→A 40000, D→A 10000, D→B 20000) matched
+  exactly. Each transaction settles at least one member, so n members need
+  at most n−1 payments.
+
+![Code0 activity 1](docs/screenshots/code0-activity-1.png)
 
 ### 2. Generating split-validation edge cases
 - **Task:** Asked Code0 for edge cases that could break "splits sum exactly
   to the total" (₹100 among 3, 33.33% splits, duplicate members…).
-- **Independently verified:** Tested cases in the Add Expense form and via
-  the API, confirming the server rejects invalid splits with `400`.
-- **My result/notes:** _(to be filled in)_
+- **Independently verified:** Ran each case against the real split
+  functions and checked the controller validation.
+- **Result:** Code0 named the right cases but guessed several
+  implementations wrong — ₹100 among 3 is 3334/3333/3333 integer paise (not
+  float rounding), percentages not summing to 100 are rejected (not
+  scaled), and duplicate members are rejected in the controller. Verifying
+  instead of copying mattered here.
+
+![Code0 activity 2](docs/screenshots/code0-activity-2.png)
 
 ### 3. Refactoring the ExpenseForm component
 - **Task:** Asked Code0 to review `client/src/components/ExpenseForm.jsx`
   (live split preview) and suggest a readability refactor.
-- **Independently verified:** Applied only changes I understood, rebuilt the
-  client and re-tested all three split modes manually.
-- **My result/notes:** _(to be filled in)_
+- **Independently verified:** Checked the component first (it already used
+  `useMemo` correctly), applied the extraction, rebuilt the client and ran
+  the test suite.
+- **Result:** The preview maths now lives in a pure
+  `computeSplitPreview(...)` function above the component; behaviour
+  unchanged, build and tests pass.
+
+![Code0 activity 3](docs/screenshots/code0-activity-3.png)
 
 ### 4. Debugging rounding and CORS/proxy behaviour
 - **Task:** Asked Code0 to explain floating-point rounding risks with rupee
   decimals and why the Vite `/api` proxy avoids CORS errors in development.
-- **Independently verified:** Added a ₹100 expense split among 3 members and
-  confirmed ₹33.34/₹33.33/₹33.33; inspected `vite.config.js` and the CORS
-  setup in `server/src/app.js`.
-- **My result/notes:** _(to be filled in)_
+- **Independently verified:** Inspected `client/vite.config.js` (proxy
+  `/api` → `http://localhost:5000`), the CORS setup in
+  `server/src/app.js` (restricted to the client origin, not open `*`), and
+  the single rupees→paise conversion in `ExpenseForm`.
+- **Result:** Explanation confirmed against the actual code; integer paise
+  end-to-end means no floating-point drift in balances.
+
+![Code0 activity 4](docs/screenshots/code0-activity-4.png)
 
 ### 5. Generating additional API test cases
 - **Task:** Asked Code0 to suggest API tests not already covered in
   `server/tests/api.test.js`, in the same node:test + Supertest style.
-- **Independently verified:** Added the tests myself, ran `npm test`, and
-  confirmed each new test fails when its expectation is deliberately broken.
-- **My result/notes:** _(to be filled in)_
+- **Independently verified:** Adapted its suggestions to the real routes
+  and field names (its draft invented some), skipped the percentage case
+  that already existed, and ran the full suite.
+- **Result:** Two new tests added — self-settlement is rejected, and
+  deleting a group cascade-deletes its expenses and settlements. Suite is
+  now **34/34 passing**.
+
+![Code0 activity 5](docs/screenshots/code0-activity-5.png)
 
 > Note: AI assistance was used during development, but every part of this
 > codebase has been reviewed, tested and can be explained by the author.

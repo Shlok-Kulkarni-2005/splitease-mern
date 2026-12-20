@@ -219,3 +219,43 @@ test('unknown route returns 404 JSON', async () => {
   assert.equal(res.status, 404);
   assert.equal(res.body.success, false);
 });
+
+// --- Added after Code0 Activity 5: suggested cases, adapted to this API ---
+// (Code0's percentage-sum case already existed above, so it was not duplicated.)
+
+test('settling with yourself is rejected', async () => {
+  const res = await request(app).post(`/api/groups/${groupId}/settlements`).set(auth(tokenA)).send({
+    fromMember: members[0]._id, toMember: members[0]._id, amountPaise: 5000,
+  });
+  assert.equal(res.status, 400);
+  assert.match(res.body.message, /cannot settle with themselves/);
+});
+
+test('deleting a group also deletes its expenses and settlements', async () => {
+  const Expense = require('../src/models/Expense');
+  const Settlement = require('../src/models/Settlement');
+
+  const created = await request(app).post('/api/groups').set(auth(tokenA)).send({
+    name: 'Temporary trip', type: 'trip', members: [{ name: 'Guest' }],
+  });
+  assert.equal(created.status, 201);
+  const tempGroupId = created.body.data._id;
+  const tempMembers = created.body.data.members;
+
+  const expense = await request(app).post(`/api/groups/${tempGroupId}/expenses`).set(auth(tokenA)).send({
+    title: 'Taxi', amountPaise: 60000, category: 'travel',
+    paidBy: tempMembers[0]._id, splitType: 'equal', memberIds: tempMembers.map((m) => m._id),
+  });
+  assert.equal(expense.status, 201);
+
+  const settlement = await request(app).post(`/api/groups/${tempGroupId}/settlements`).set(auth(tokenA)).send({
+    fromMember: tempMembers[1]._id, toMember: tempMembers[0]._id, amountPaise: 30000,
+  });
+  assert.equal(settlement.status, 201);
+
+  const del = await request(app).delete(`/api/groups/${tempGroupId}`).set(auth(tokenA));
+  assert.equal(del.status, 200);
+  assert.equal((await request(app).get(`/api/groups/${tempGroupId}`).set(auth(tokenA))).status, 404);
+  assert.equal(await Expense.countDocuments({ group: tempGroupId }), 0);
+  assert.equal(await Settlement.countDocuments({ group: tempGroupId }), 0);
+});
