@@ -32,7 +32,7 @@ async function makeExpense(group, ownerId, { title, amount, category, date, paid
  */
 async function seedDemoData() {
   let user = await User.findOne({ email: DEMO_EMAIL });
-  if (!user) user = await User.create({ name: 'Shlok', email: DEMO_EMAIL, password: DEMO_PASSWORD });
+  if (!user) user = await User.create({ name: 'Shlok Kulkarni', email: DEMO_EMAIL, password: DEMO_PASSWORD });
 
   const oldGroups = await Group.find({ owner: user._id }).select('_id');
   await Expense.deleteMany({ owner: user._id });
@@ -44,7 +44,7 @@ async function seedDemoData() {
     name: 'Flat 4B Roommates', type: 'flat', owner: user._id,
     description: 'Rent, groceries and bills for our 2BHK near college.',
     members: [
-      { name: 'Shlok', email: DEMO_EMAIL, isOwner: true, userId: user._id },
+      { name: 'Shlok Kulkarni', email: DEMO_EMAIL, isOwner: true, userId: user._id },
       { name: 'Rahul Sharma' }, { name: 'Sneha Patil' }, { name: 'Amit Verma' },
     ],
   });
@@ -89,7 +89,7 @@ async function seedDemoData() {
     name: 'Goa Trip', type: 'trip', owner: user._id,
     description: 'Semester-break trip — stay, food and scooters.',
     members: [
-      { name: 'Shlok', email: DEMO_EMAIL, isOwner: true, userId: user._id },
+      { name: 'Shlok Kulkarni', email: DEMO_EMAIL, isOwner: true, userId: user._id },
       { name: 'Rahul Sharma' }, { name: 'Sneha Patil' }, { name: 'Priya Nair' },
     ],
   });
